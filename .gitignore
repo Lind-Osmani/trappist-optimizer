@@ -25,3 +25,6 @@ logs/
 # Temporary files
 *.log
 *.tmp
+
+# Duplicate evaluator text export
+spoc-trappist-tour-trappist-tour-1679042673855.txt
