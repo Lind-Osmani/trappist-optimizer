@@ -1,0 +1,14 @@
+name: trappist-esa
+channels:
+  - conda-forge
+dependencies:
+  # Pins reflect the inspected working environment. This file was not used to
+  # recreate or modify the environment during submission preparation.
+  - python=3.11
+  - pykep=2.6.4
+  - numpy=2.3.5
+  - scipy=1.17.1
+  - matplotlib=3.11.2
+  - pip
+  - pip:
+      - pymoo==0.6.1.6

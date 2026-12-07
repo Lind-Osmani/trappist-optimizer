@@ -22,6 +22,16 @@ results/
 checkpoints/
 logs/
 
+# Keep only the four verified evidence files in a final submission.
+!results/
+results/*
+!results/nsga2_seed42.json
+!results/local_refinement_seed42.json
+!results/figures/
+results/figures/*
+!results/figures/optimization_results.png
+!results/figures/optimization_results.svg
+
 # Temporary files
 *.log
 *.tmp
