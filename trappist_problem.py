@@ -101,9 +101,51 @@ def initialize_population(
     return population
 
 
+def initialize_mixed_population(
+    problem: TrappistContinuousProblem,
+    seed: int | None = None,
+    *,
+    small_count: int = 15,
+    large_count: int = 4,
+    small_fraction: float = 0.001,
+    large_fraction: float = 0.02,
+) -> np.ndarray:
+    """Return one exact example plus small- and large-perturbation rows.
+
+    The returned population has ``1 + small_count + large_count`` rows.  The
+    first row is the exact ESA example; the next rows use ``small_fraction``
+    perturbations and the final rows use ``large_fraction`` perturbations.
+    Every value is clipped to the continuous ESA bounds.
+    """
+
+    for name, count in (("small_count", small_count), ("large_count", large_count)):
+        if isinstance(count, bool) or not isinstance(count, Integral) or count < 0:
+            raise ValueError(f"{name} must be a non-negative integer")
+    for name, fraction in (("small_fraction", small_fraction), ("large_fraction", large_fraction)):
+        if not isinstance(fraction, Real) or not np.isfinite(fraction) or fraction < 0:
+            raise ValueError(f"{name} must be finite and non-negative")
+
+    lower = np.asarray(problem.continuous_lower_bounds, dtype=float)
+    upper = np.asarray(problem.continuous_upper_bounds, dtype=float)
+    example = np.asarray(problem.example_continuous, dtype=float)
+    rng = np.random.default_rng(seed)
+    span = upper - lower
+    rows = [example]
+    for count, fraction in ((small_count, small_fraction), (large_count, large_fraction)):
+        if count:
+            perturbations = rng.uniform(
+                -float(fraction),
+                float(fraction),
+                size=(int(count), CONTINUOUS_VARIABLES),
+            ) * span
+            rows.append(np.clip(example + perturbations, lower, upper))
+    return np.vstack(rows)
+
+
 __all__ = [
     "CONTINUOUS_VARIABLES",
     "SEQUENCE_VARIABLES",
     "TrappistContinuousProblem",
     "initialize_population",
+    "initialize_mixed_population",
 ]

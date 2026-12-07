@@ -9,6 +9,7 @@ from evaluator_adapter import ESAEvaluatorAdapter
 from nsga2_runner import (
     CandidateRecord,
     ExamplePerturbedSampling,
+    MixedPerturbedSampling,
     _non_dominated,
     run_experiment,
 )
@@ -29,6 +30,19 @@ class TestNSGA2Runner(unittest.TestCase):
         np.testing.assert_array_equal(population[0], self.adapter.example[:27])
         self.assertTrue(np.all(population >= self.problem.xl))
         self.assertTrue(np.all(population <= self.problem.xu))
+
+    def test_mixed_sampling_has_exact_small_and_large_groups(self):
+        sampling = MixedPerturbedSampling(seed=42)
+        population = sampling._do(self.problem, 20)
+        span = self.problem.xu - self.problem.xl
+        example = np.asarray(self.problem.example_continuous)
+
+        self.assertEqual(population.shape, (20, 27))
+        np.testing.assert_array_equal(population[0], example)
+        self.assertTrue(np.all(np.abs(population[1:16] - example) <= 0.001 * span + 1e-12))
+        self.assertTrue(np.all(np.abs(population[16:] - example) <= 0.02 * span + 1e-12))
+        for row in population:
+            self.adapter.validate(self.problem.decode(row))
 
     def test_non_dominated_filter_uses_minimization(self):
         records = [
